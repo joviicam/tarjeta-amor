@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestro Universo ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Fuente elegante */
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@300;400&display=swap');
+
+        html {
+            background: #090A0F !important;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%) !important;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        h1, h2, h3, .elegant-text {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Fondo animado con estrellas */
+        .starry-bg {
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%) !important;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animación de estrellas de fondo */
+        .star-particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Estrella interactiva */
+        .star {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.8));
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .star:hover {
+            transform: scale(1.5);
+            filter: drop-shadow(0 0 20px rgba(251, 191, 36, 1));
+        }
+
+        .star-central {
+            width: 35px;
+            height: 35px;
+            filter: drop-shadow(0 0 15px rgba(251, 191, 36, 1));
+        }
+
+        .star-central:hover {
+            transform: scale(1.6);
+            filter: drop-shadow(0 0 30px rgba(251, 191, 36, 1));
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        /* Líneas de constelación */
+        .constellation-line {
+            position: absolute;
+            background: rgba(251, 191, 36, 0.4);
+            height: 1px;
+            transform-origin: left center;
+            animation: drawLine 1s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes drawLine {
+            from {
+                width: 0;
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Partículas de confetti */
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: gold;
+            border-radius: 50%;
+            animation: float 3s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-300px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Transiciones suaves */
+        .fade-in {
+            animation: fadeIn 1s ease-in forwards;
+        }
+
+        .fade-out {
+            animation: fadeOut 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .scale-in {
+            animation: scaleIn 0.5s ease-out forwards;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Glow effect */
+        .glow {
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.8));
+            }
+            50% {
+                filter: drop-shadow(0 0 40px rgba(251, 191, 36, 1));
+            }
+        }
+
+        /* Imagen en modal */
+        .modal-image {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body class="starry-bg">
+
+    <!-- PANTALLA INICIAL -->
+    <div id="welcomeScreen" class="fixed inset-0 flex items-center justify-center z-50 fade-in">
+        <div class="text-center px-4">
+            <h1 class="elegant-text text-5xl md:text-7xl text-amber-50 mb-8 opacity-90">
+                Cada estrella guarda<br>un momento contigo…
+            </h1>
+            <button 
+                id="exploreBtn"
+                class="elegant-text text-xl md:text-2xl px-10 py-4 bg-gradient-to-r from-amber-600 to-amber-400 text-gray-900 rounded-full hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-2xl">
+                Explorar nuestro universo ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- PANTALLA PRINCIPAL -->
+    <div id="mainScreen" class="fixed inset-0 hidden">
+        <!-- Contenedor de estrellas -->
+        <div id="starsContainer" class="relative w-full h-full"></div>
+
+        <!-- Mensaje final (oculto inicialmente) -->
+        <div id="finalMessage" class="fixed inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-1000 z-40">
+            <div class="text-center">
+                <h2 class="elegant-text text-4xl md:text-6xl text-center text-amber-50 px-4 drop-shadow-2xl">
+                    De todos los universos posibles…<br>
+                    <span class="text-amber-300">siempre te elegiría a ti.</span>
+                </h2>
+                <h4 class="elegant-text text-lg md:text-2xl text-center text-amber-50 px-4 mt-6">Gracias por ser mi amor, mi compañero, mi lugar seguro. Gracias por existir y por dejarme amarte.</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA RECUERDOS -->
+    <div id="modal" class="fixed inset-0 modal-overlay hidden items-center justify-center z-50 opacity-0 transition-opacity duration-300">
+        <div class="bg-gray-900 bg-opacity-90 rounded-2xl p-8 max-w-lg w-full mx-4 border border-amber-500/30 scale-in">
+            <button id="closeModal" class="float-right text-amber-300 hover:text-amber-100 text-3xl font-bold transition-colors">&times;</button>
+            
+            <div class="clear-both mt-4">
+                <img id="modalImage" src="" alt="Recuerdo" class="modal-image mx-auto mb-6 border-2 border-amber-500/40">
+                
+                <p id="modalDate" class="text-amber-300 text-sm mb-3 text-center"></p>
+                
+                <p id="modalText" class="elegant-text text-amber-50 text-xl text-center leading-relaxed"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURACIÓN - Edita aquí tus recuerdos
+        // ============================================
+        const memories = [
+            {
+                id: 1,
+                image: './imgs/amorcito6.jpeg',
+                date: '17 de octubre, 2023',
+                text: 'El día que tu sonrisa se convirtió en mi lugar favorito del mundo.'
+            },
+            {
+                id: 2,
+                image: './imgs/amorcito2.jpeg',
+                date: '5 de diciembre, 2025',
+                text: 'Bajo las estrellas, supe que el infinito existía… en tus ojos.'
+            },
+            {
+                id: 3,
+                image: './imgs/amorcito3.jpeg',
+                date: '13 de diciembre, 2025',
+                text: 'Ese atardecer en el que el tiempo se detuvo solo para nosotros.'
+            },
+            {
+                id: 4,
+                image: './imgs/amorcito4.jpeg',
+                date: '14 de febrero, 2025',
+                text: 'Tu risa es la melodía que nunca quiero dejar de escuchar.'
+            },
+            {
+                id: 5,
+                image: './imgs/amorcito5.jpeg',
+                date: '26 de abril, 2025',
+                text: 'En nuestro aniversario, quiero seguir construyendo recuerdos contigo.'
+            },
+            {
+                id: 6,
+                image: './imgs/amorcito1.jpeg',
+                date: '5 de septiembre, 2025',
+                text: 'Contigo, en cualquier lugar del mundo me siento en casa.'
+            }
+        ];
+
+        // ============================================
+        // VARIABLES GLOBALES
+        // ============================================
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const mainScreen = document.getElementById('mainScreen');
+        const exploreBtn = document.getElementById('exploreBtn');
+        const starsContainer = document.getElementById('starsContainer');
+        const modal = document.getElementById('modal');
+        const closeModalBtn = document.getElementById('closeModal');
+        const finalMessage = document.getElementById('finalMessage');
+
+        let starsPositions = [];
+        let constellationActive = false;
+
+        // ============================================
+        // CREAR ESTRELLAS DE FONDO
+        // ============================================
+        function createBackgroundStars() {
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star-particle';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // ============================================
+        // CREAR ESTRELLAS INTERACTIVAS
+        // ============================================
+        function createInteractiveStars() {
+            // Estrella central (más grande y especial)
+            const centralStar = createStar(50, 50, true);
+            starsContainer.appendChild(centralStar);
+
+            // Estrellas de recuerdos (posiciones aleatorias pero visibles)
+            const positions = [
+                { x: 20, y: 30 },
+                { x: 75, y: 25 },
+                { x: 15, y: 70 },
+                { x: 80, y: 65 },
+                { x: 40, y: 80 },
+                { x: 65, y: 85 }
+            ];
+
+            memories.forEach((memory, index) => {
+                const pos = positions[index] || { 
+                    x: 20 + Math.random() * 60, 
+                    y: 20 + Math.random() * 60 
+                };
+                const star = createStar(pos.x, pos.y, false, memory);
+                starsContainer.appendChild(star);
+                starsPositions.push({ element: star, x: pos.x, y: pos.y });
+            });
+        }
+
+        // ============================================
+        // CREAR UNA ESTRELLA
+        // ============================================
+        function createStar(x, y, isCentral = false, memory = null) {
+            const star = document.createElement('div');
+            star.className = isCentral ? 'star star-central' : 'star';
+            star.style.left = x + '%';
+            star.style.top = y + '%';
+            star.innerHTML = '⭐';
+            
+            if (isCentral) {
+                star.addEventListener('click', activateConstellation);
+            } else if (memory) {
+                star.addEventListener('click', () => openModal(memory));
+            }
+
+            return star;
+        }
+
+        // ============================================
+        // ABRIR MODAL CON RECUERDO
+        // ============================================
+        function openModal(memory) {
+            document.getElementById('modalImage').src = memory.image;
+            document.getElementById('modalDate').textContent = memory.date;
+            document.getElementById('modalText').textContent = memory.text;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                modal.style.opacity = '1';
+            }, 10);
+        }
+
+        // ============================================
+        // CERRAR MODAL
+        // ============================================
+        function closeModal() {
+            modal.style.opacity = '0';
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // ============================================
+        // ACTIVAR CONSTELACIÓN
+        // ============================================
+        function activateConstellation() {
+            if (constellationActive) return;
+            constellationActive = true;
+
+            // Animación especial de la estrella central
+            const centralStar = document.querySelector('.star-central');
+            centralStar.classList.add('glow');
+
+            // Dibujar líneas conectando las estrellas
+            drawConstellationLines();
+
+            // Mostrar mensaje final
+            setTimeout(() => {
+                finalMessage.style.opacity = '1';
+                // Mantener pointer-events: none para no bloquear clics en estrellas
+                createConfetti();
+            }, 1000);
+        }
+
+        // ============================================
+        // DIBUJAR LÍNEAS DE CONSTELACIÓN
+        // ============================================
+        function drawConstellationLines() {
+            const centerX = 50;
+            const centerY = 50;
+
+            starsPositions.forEach((star, index) => {
+                setTimeout(() => {
+                    const line = document.createElement('div');
+                    line.className = 'constellation-line';
+                    
+                    const angle = Math.atan2(star.y - centerY, star.x - centerX);
+                    const distance = Math.sqrt(
+                        Math.pow(star.x - centerX, 2) + 
+                        Math.pow(star.y - centerY, 2)
+                    );
+                    
+                    line.style.left = centerX + '%';
+                    line.style.top = centerY + '%';
+                    line.style.width = distance + '%';
+                    line.style.transform = `rotate(${angle}rad)`;
+                    
+                    starsContainer.appendChild(line);
+                }, index * 200);
+            });
+        }
+
+        // ============================================
+        // CREAR CONFETTI ELEGANTE
+        // ============================================
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.top = '100%';
+                    particle.style.background = 
+                        ['gold', '#fbbf24', '#f59e0b', '#fef3c7'][Math.floor(Math.random() * 4)];
+                    particle.style.animationDelay = Math.random() * 1 + 's';
+                    starsContainer.appendChild(particle);
+                    
+                    setTimeout(() => particle.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        // ============================================
+        // TRANSICIÓN DE PANTALLA INICIAL A PRINCIPAL
+        // ============================================
+        exploreBtn.addEventListener('click', () => {
+            welcomeScreen.classList.add('fade-out');
+            setTimeout(() => {
+                welcomeScreen.classList.add('hidden');
+                mainScreen.classList.remove('hidden');
+                mainScreen.classList.add('fade-in');
+                createBackgroundStars();
+                createInteractiveStars();
+            }, 500);
+        });
+
+        // ============================================
+        // INICIALIZAR
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Crear estrellas de fondo en la pantalla de bienvenida
+            for (let i = 0; i < 80; i++) {
+                const star = document.createElement('div');
+                star.className = 'star-particle';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                welcomeScreen.appendChild(star);
+            }
+        });
+    </script>
+</body>
+</html>
